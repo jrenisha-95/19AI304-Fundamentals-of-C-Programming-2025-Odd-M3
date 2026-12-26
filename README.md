@@ -28,7 +28,40 @@ To formulate a C program to convert a decimal number into its binary equivalent 
 ### Step 8: 
    Stop
 # Program:
+#include <stdio.h>
+
+int main(void) {
+    unsigned long long decimal;
+
+    printf("Enter a non-negative decimal integer: ");
+    if (scanf("%llu", &decimal) != 1) {
+        printf("Invalid input. Please enter a non-negative whole number.\n");
+        return 1;
+    }
+
+    if (decimal == 0) {
+        printf("Binary: 0\n");
+        return 0;
+    }
+
+    int started = 0;
+    printf("Binary: ");
+    for (int shift = 63; shift >= 0; shift--) {
+        int bit = (int)((decimal >> shift) & 1ULL);
+        if (bit == 1) {
+            started = 1;
+        }
+        if (started) {
+            printf("%d", bit);
+        }
+    }
+    printf("\n");
+
+    return 0;
+}
 # Output:
+<img width="525" height="125" alt="Screenshot 2026-12-26 065022" src="https://github.com/user-attachments/assets/db21fd4f-6baf-4f0d-8a98-afdf69993cdb" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -67,7 +100,71 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9: 
   Stop
 # Program:
+#include <stdio.h>
+
+#define MAX_SIZE 100
+
+int main(void) {
+    int rows, cols;
+    int matrix[MAX_SIZE][MAX_SIZE];
+
+    printf("Enter number of rows and columns (1 to %d): ", MAX_SIZE);
+    if (scanf("%d %d", &rows, &cols) != 2 ||
+        rows <= 0 || rows > MAX_SIZE ||
+        cols <= 0 || cols > MAX_SIZE) {
+        printf("Invalid dimensions. Enter two integers between 1 and %d.\n", MAX_SIZE);
+        return 1;
+    }
+
+    printf("Enter the %d x %d matrix elements:\n", rows, cols);
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            if (scanf("%d", &matrix[i][j]) != 1) {
+                printf("Invalid matrix element.\n");
+                return 1;
+            }
+        }
+    }
+
+    int found = 0;
+
+    for (int i = 0; i < rows; i++) {
+        int rowMin = matrix[i][0];
+        for (int j = 1; j < cols; j++) {
+            if (matrix[i][j] < rowMin) {
+                rowMin = matrix[i][j];
+            }
+        }
+
+        for (int j = 0; j < cols; j++) {
+            if (matrix[i][j] == rowMin) {
+                int isColMax = 1;
+                for (int k = 0; k < rows; k++) {
+                    if (matrix[k][j] > rowMin) {
+                        isColMax = 0;
+                        break;
+                    }
+                }
+
+                if (isColMax) {
+                    printf("Saddle point %d found at row %d, column %d (0-based: [%d][%d])\n",
+                           rowMin, i + 1, j + 1, i, j);
+                    found = 1;
+                }
+            }
+        }
+    }
+
+    if (!found) {
+        printf("No saddle point exists in the matrix.\n");
+    }
+
+    return 0;
+}
+
 # Output:
+<img width="715" height="213" alt="Screenshot 2026-12-26 070016" src="https://github.com/user-attachments/assets/49b2847b-728b-46fe-ba2c-07e91e9c80b6" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -101,7 +198,41 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10: 
   Stop
 # Program:
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_LEN 256
+
+int main(void) {
+    char str[MAX_LEN];
+
+    printf("Enter a string: ");
+    if (fgets(str, sizeof(str), stdin) == NULL) {
+        printf("Failed to read input.\n");
+        return 1;
+    }
+
+    size_t len = strcspn(str, "\n");
+    str[len] = '\0';
+
+    size_t left = 0;
+    size_t right = (len > 0) ? len - 1 : 0;
+
+    while (left < right) {
+        char temp = str[left];
+        str[left] = str[right];
+        str[right] = temp;
+        left++;
+        right--;
+    }
+
+    printf("Reversed string: %s\n", str);
+
+    return 0;
+}
 # Output:
+<img width="425" height="147" alt="Screenshot 2026-12-26 065851" src="https://github.com/user-attachments/assets/a52b7fdf-e7d3-484f-a32d-c98f4804674e" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -169,7 +300,57 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 8: 
   Stop
 # Program:
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_LEN 512
+#define MAX_WORDS 128
+
+int main(void) {
+    char input[MAX_LEN];
+    char *unique[MAX_WORDS];
+    int uniqueCount = 0;
+
+    printf("Enter a string: ");
+    if (fgets(input, sizeof(input), stdin) == NULL) {
+        printf("Failed to read input.\n");
+        return 1;
+    }
+
+    input[strcspn(input, "\n")] = '\0';
+
+    char *word = strtok(input, " \t");
+    while (word != NULL) {
+        int isDuplicate = 0;
+        for (int i = 0; i < uniqueCount; i++) {
+            if (strcmp(unique[i], word) == 0) {
+                isDuplicate = 1;
+                break;
+            }
+        }
+
+        if (!isDuplicate && uniqueCount < MAX_WORDS) {
+            unique[uniqueCount] = word;
+            uniqueCount++;
+        }
+
+        word = strtok(NULL, " \t");
+    }
+
+    printf("Unique words: ");
+    for (int i = 0; i < uniqueCount; i++) {
+        if (i > 0) {
+            printf(" ");
+        }
+        printf("%s", unique[i]);
+    }
+    printf("\n");
+
+    return 0;
+}
 # Output:
+<img width="392" height="102" alt="Screenshot 2026-12-26 070153" src="https://github.com/user-attachments/assets/ce7c5ea8-5098-4c9d-8baa-6ddee83354dc" />
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
